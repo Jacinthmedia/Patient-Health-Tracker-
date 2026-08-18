@@ -1,0 +1,1031 @@
+<!-- templates/index.html - Complete Dashboard -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Patient Health Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Chart.js CDN for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ========================================== -->
+        <!-- HEADER -->
+        <!-- ========================================== -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <h1>Health<span>Tracker</span></h1>
+            </div>
+            <div id="authSection" class="auth-section">
+                <!-- Login/Register forms -->
+                <div id="loginForm" class="auth-form">
+                    <input type="text" id="loginUsername" placeholder="Username" class="auth-input">
+                    <input type="password" id="loginPassword" placeholder="Password" class="auth-input">
+                    <button onclick="login()" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button onclick="showRegister()" class="btn btn-secondary">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </div>
+                <div id="registerForm" class="auth-form" style="display:none;">
+                    <input type="text" id="regUsername" placeholder="Username" class="auth-input">
+                    <input type="email" id="regEmail" placeholder="Email" class="auth-input">
+                    <input type="password" id="regPassword" placeholder="Password" class="auth-input">
+                    <input type="number" id="regAge" placeholder="Age" class="auth-input">
+                    <select id="regGender" class="auth-input">
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button onclick="register()" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                    <button onclick="showLogin()" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Login
+                    </button>
+                </div>
+                <div id="userInfo" style="display:none;">
+                    <span id="usernameDisplay" class="username-display"></span>
+                    <button onclick="logout()" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- MAIN DASHBOARD -->
+        <!-- ========================================== -->
+        <main>
+            <div id="dashboard" style="display: none;">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div>
+                        <h2 id="welcomeMessage">Welcome back, <span id="userName"></span>! 👋</h2>
+                        <p id="healthStatus">Your health summary for today</p>
+                    </div>
+                    <div class="health-score">
+                        <span class="score-label">Health Score</span>
+                        <span class="score-value" id="healthScore">--</span>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- STATS CARDS -->
+                <!-- ========================================== -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon heart">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Avg Heart Rate</span>
+                            <span class="stat-value" id="avgHeartRate">--</span>
+                            <span class="stat-sub">bpm</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon steps">
+                            <i class="fas fa-walking"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Daily Steps</span>
+                            <span class="stat-value" id="avgSteps">--</span>
+                            <span class="stat-sub">steps/day</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon sleep">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Sleep</span>
+                            <span class="stat-value" id="avgSleep">--</span>
+                            <span class="stat-sub">hours/night</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon weight">
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Weight</span>
+                            <span class="stat-value" id="avgWeight">--</span>
+                            <span class="stat-sub">kg</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon water">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Water Intake</span>
+                            <span class="stat-value" id="avgWater">--</span>
+                            <span class="stat-sub">ml/day</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon entries">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Entries</span>
+                            <span class="stat-value" id="totalEntries">--</span>
+                            <span class="stat-sub">records</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- LOG HEALTH DATA FORM -->
+                <!-- ========================================== -->
+                <section class="log-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-pen"></i> Log Today's Health Data</h2>
+                        <span id="currentDate" class="date-display"></span>
+                    </div>
+                    
+                    <form id="healthForm" class="health-form">
+                        <div class="form-grid">
+                            <!-- Vital Signs -->
+                            <div class="form-group">
+                                <label><i class="fas fa-heart"></i> Heart Rate (bpm)</label>
+                                <input type="number" id="heartRate" placeholder="60-100" min="30" max="220">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tint"></i> Blood Pressure</label>
+                                <div class="bp-input-group">
+                                    <input type="number" id="bpSystolic" placeholder="Systolic" min="80" max="220">
+                                    <span class="bp-separator">/</span>
+                                    <input type="number" id="bpDiastolic" placeholder="Diastolic" min="40" max="130">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-thermometer-half"></i> Temperature (°F)</label>
+                                <input type="number" id="temperature" placeholder="98.6" step="0.1" min="95" max="105">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-lungs"></i> Oxygen Saturation (%)</label>
+                                <input type="number" id="oxygenSaturation" placeholder="95-100" min="70" max="100">
+                            </div>
+
+                            <!-- Body Measurements -->
+                            <div class="form-group">
+                                <label><i class="fas fa-weight"></i> Weight (kg)</label>
+                                <input type="number" id="weight" placeholder="70" step="0.1" min="20" max="300">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-ruler-vertical"></i> Height (m)</label>
+                                <input type="number" id="height" placeholder="1.75" step="0.01" min="0.5" max="2.5">
+                            </div>
+
+                            <!-- Activity -->
+                            <div class="form-group">
+                                <label><i class="fas fa-walking"></i> Steps</label>
+                                <input type="number" id="steps" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-fire"></i> Calories Burned</label>
+                                <input type="number" id="caloriesBurned" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-clock"></i> Active Minutes</label>
+                                <input type="number" id="activeMinutes" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-moon"></i> Sleep Hours</label>
+                                <input type="number" id="sleepHours" placeholder="7.5" step="0.5" min="0" max="24">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-star"></i> Sleep Quality (1-10)</label>
+                                <input type="number" id="sleepQuality" placeholder="7" min="1" max="10">
+                            </div>
+
+                            <!-- Mood & Energy -->
+                            <div class="form-group">
+                                <label><i class="fas fa-smile"></i> Mood</label>
+                                <select id="mood">
+                                    <option value="">Select mood</option>
+                                    <option value="great">😄 Great</option>
+                                    <option value="good">😊 Good</option>
+                                    <option value="okay">😐 Okay</option>
+                                    <option value="bad">😔 Bad</option>
+                                    <option value="terrible">😢 Terrible</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-bolt"></i> Energy Level (1-10)</label>
+                                <input type="number" id="energyLevel" placeholder="7" min="1" max="10">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-brain"></i> Stress Level (1-10)</label>
+                                <input type="number" id="stressLevel" placeholder="5" min="1" max="10">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tint"></i> Water Intake (ml)</label>
+                                <input type="number" id="waterIntake" placeholder="2000" min="0">
+                            </div>
+
+                            <!-- Symptoms & Notes -->
+                            <div class="form-group full-width">
+                                <label><i class="fas fa-list"></i> Symptoms</label>
+                                <div class="symptom-tags" id="symptomTags">
+                                    <!-- Dynamically generated -->
+                                </div>
+                                <div class="symptom-input-group">
+                                    <input type="text" id="symptomInput" placeholder="Add symptom and press Enter">
+                                    <button type="button" onclick="addSymptom()" class="btn btn-secondary btn-sm">
+                                        <i class="fas fa-plus"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label><i class="fas fa-pills"></i> Medications</label>
+                                <div class="medication-input-group">
+                                    <input type="text" id="medicationInput" placeholder="Medication name, dosage, frequency">
+                                    <button type="button" onclick="addMedication()" class="btn btn-secondary btn-sm">
+                                        <i class="fas fa-plus"></i> Add
+                                    </button>
+                                </div>
+                                <div id="medicationList" class="medication-list"></div>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label><i class="fas fa-sticky-note"></i> Notes</label>
+                                <textarea id="notes" rows="3" placeholder="Any additional notes about your health today..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Log Health Data
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-undo"></i> Reset Form
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- CHARTS SECTION -->
+                <!-- ========================================== -->
+                <section class="charts-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Health Trends</h2>
+                        <div class="chart-controls">
+                            <button onclick="loadChartData(7)" class="btn btn-secondary btn-sm">7 Days</button>
+                            <button onclick="loadChartData(30)" class="btn btn-secondary btn-sm active">30 Days</button>
+                            <button onclick="loadChartData(90)" class="btn btn-secondary btn-sm">90 Days</button>
+                            <button onclick="loadChartData(365)" class="btn btn-secondary btn-sm">1 Year</button>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-wrapper">
+                            <canvas id="healthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-metrics">
+                        <div class="chart-metric">
+                            <span class="metric-label">📊 Select metric to display:</span>
+                            <div class="metric-buttons">
+                                <button onclick="changeMetric('heart_rate')" class="btn btn-secondary btn-sm active" data-metric="heart_rate">
+                                    <i class="fas fa-heart"></i> Heart Rate
+                                </button>
+                                <button onclick="changeMetric('weight')" class="btn btn-secondary btn-sm" data-metric="weight">
+                                    <i class="fas fa-weight"></i> Weight
+                                </button>
+                                <button onclick="changeMetric('steps')" class="btn btn-secondary btn-sm" data-metric="steps">
+                                    <i class="fas fa-walking"></i> Steps
+                                </button>
+                                <button onclick="changeMetric('sleep_hours')" class="btn btn-secondary btn-sm" data-metric="sleep_hours">
+                                    <i class="fas fa-moon"></i> Sleep
+                                </button>
+                                <button onclick="changeMetric('calories_burned')" class="btn btn-secondary btn-sm" data-metric="calories_burned">
+                                    <i class="fas fa-fire"></i> Calories
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- RECENT ENTRIES -->
+                <!-- ========================================== -->
+                <section class="recent-entries">
+                    <div class="section-header">
+                        <h2><i class="fas fa-history"></i> Recent Entries</h2>
+                        <button onclick="loadRecentEntries()" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="entriesList" class="entries-list">
+                        <p class="empty-state">No entries yet. Start logging your health data!</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- FOOTER -->
+        <!-- ========================================== -->
+        <footer>
+            <div class="footer-content">
+                <div>
+                    <h4>🏥 Patient Health Tracker</h4>
+                    <p>Track your health metrics, monitor trends, and achieve your wellness goals.</p>
+                </div>
+                <div>
+                    <h4>Features</h4>
+                    <ul>
+                        <li>📊 Track vital signs</li>
+                        <li>📈 Visualize trends</li>
+                        <li>🎯 Set health goals</li>
+                        <li>📝 Log symptoms & medications</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>⚕️ Medical Disclaimer</h4>
+                    <p>This tool is for Personal and tracking purposes only. Always consult healthcare professionals for medical advice.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Jacinth Patient Health Tracker. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================== -->
+    <script>
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        const state = {
+            currentUser: null,
+            entries: [],
+            chart: null,
+            currentMetric: 'heart_rate',
+            days: 30,
+            symptoms: [],
+            medications: []
+        };
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const elements = {
+            dashboard: document.getElementById('dashboard'),
+            authSection: document.getElementById('authSection'),
+            loginForm: document.getElementById('loginForm'),
+            registerForm: document.getElementById('registerForm'),
+            userInfo: document.getElementById('userInfo'),
+            usernameDisplay: document.getElementById('usernameDisplay'),
+            userName: document.getElementById('userName'),
+            welcomeMessage: document.getElementById('welcomeMessage'),
+            healthScore: document.getElementById('healthScore'),
+            
+            // Stats
+            avgHeartRate: document.getElementById('avgHeartRate'),
+            avgSteps: document.getElementById('avgSteps'),
+            avgSleep: document.getElementById('avgSleep'),
+            avgWeight: document.getElementById('avgWeight'),
+            avgWater: document.getElementById('avgWater'),
+            totalEntries: document.getElementById('totalEntries'),
+            
+            // Form
+            healthForm: document.getElementById('healthForm'),
+            symptomTags: document.getElementById('symptomTags'),
+            symptomInput: document.getElementById('symptomInput'),
+            medicationInput: document.getElementById('medicationInput'),
+            medicationList: document.getElementById('medicationList'),
+            
+            // Entries
+            entriesList: document.getElementById('entriesList'),
+            currentDate: document.getElementById('currentDate')
+        };
+
+        // ============================================
+        // AUTHENTICATION FUNCTIONS
+        // ============================================
+
+        function showRegister() {
+            elements.loginForm.style.display = 'none';
+            elements.registerForm.style.display = 'flex';
+        }
+
+        function showLogin() {
+            elements.loginForm.style.display = 'flex';
+            elements.registerForm.style.display = 'none';
+        }
+
+        async function register() {
+            const data = {
+                username: document.getElementById('regUsername').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                age: parseInt(document.getElementById('regAge').value),
+                gender: document.getElementById('regGender').value
+            };
+
+            if (!data.username || !data.email) {
+                showNotification('Please fill in all required fields', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showNotification('Registration successful!', 'success');
+                    state.currentUser = result.user;
+                    updateUIForLoggedIn();
+                } else {
+                    showNotification(result.error || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showNotification('Network error. Please try again.', 'error');
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username) {
+                showNotification('Please enter your username', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showNotification('Welcome back, ' + username + '!', 'success');
+                    state.currentUser = result.user;
+                    updateUIForLoggedIn();
+                } else {
+                    showNotification(result.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showNotification('Network error. Please try again.', 'error');
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', {method: 'POST'});
+                state.currentUser = null;
+                elements.dashboard.style.display = 'none';
+                elements.userInfo.style.display = 'none';
+                elements.loginForm.style.display = 'flex';
+                elements.registerForm.style.display = 'none';
+                showNotification('Logged out successfully', 'info');
+            } catch (error) {
+                showNotification('Error logging out', 'error');
+            }
+        }
+
+        function updateUIForLoggedIn() {
+            elements.loginForm.style.display = 'none';
+            elements.registerForm.style.display = 'none';
+            elements.userInfo.style.display = 'flex';
+            elements.usernameDisplay.textContent = state.currentUser.username;
+            elements.userName.textContent = state.currentUser.username;
+            elements.dashboard.style.display = 'block';
+            
+            // Show current date
+            const now = new Date();
+            elements.currentDate.textContent = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Load data
+            loadStats();
+            loadChartData(30);
+            loadRecentEntries();
+        }
+
+        // ============================================
+        // SYMPTOM MANAGEMENT
+        // ============================================
+
+        function addSymptom() {
+            const input = elements.symptomInput;
+            const symptom = input.value.trim();
+            
+            if (!symptom) {
+                showNotification('Please enter a symptom', 'warning');
+                return;
+            }
+            
+            if (state.symptoms.includes(symptom)) {
+                showNotification('Symptom already added', 'info');
+                return;
+            }
+            
+            state.symptoms.push(symptom);
+            renderSymptoms();
+            input.value = '';
+            input.focus();
+        }
+
+        function removeSymptom(symptom) {
+            state.symptoms = state.symptoms.filter(s => s !== symptom);
+            renderSymptoms();
+        }
+
+        function renderSymptoms() {
+            const container = elements.symptomTags;
+            if (state.symptoms.length === 0) {
+                container.innerHTML = '<span class="empty-tags">No symptoms added</span>';
+                return;
+            }
+            
+            container.innerHTML = state.symptoms.map(symptom => `
+                <span class="tag">
+                    ${symptom}
+                    <button onclick="removeSymptom('${symptom}')" class="tag-remove">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </span>
+            `).join('');
+        }
+
+        // ============================================
+        // MEDICATION MANAGEMENT
+        // ============================================
+
+        function addMedication() {
+            const input = elements.medicationInput;
+            const medication = input.value.trim();
+            
+            if (!medication) {
+                showNotification('Please enter medication details', 'warning');
+                return;
+            }
+            
+            if (state.medications.includes(medication)) {
+                showNotification('Medication already added', 'info');
+                return;
+            }
+            
+            state.medications.push(medication);
+            renderMedications();
+            input.value = '';
+            input.focus();
+        }
+
+        function removeMedication(medication) {
+            state.medications = state.medications.filter(m => m !== medication);
+            renderMedications();
+        }
+
+        function renderMedications() {
+            const container = elements.medicationList;
+            if (state.medications.length === 0) {
+                container.innerHTML = '<span class="empty-tags">No medications added</span>';
+                return;
+            }
+            
+            container.innerHTML = state.medications.map(med => `
+                <span class="tag medication-tag">
+                    💊 ${med}
+                    <button onclick="removeMedication('${med}')" class="tag-remove">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </span>
+            `).join('');
+        }
+
+        // ============================================
+        // HEALTH DATA API FUNCTIONS
+        // ============================================
+
+        document.getElementById('healthForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!state.currentUser) {
+                showNotification('Please login first', 'warning');
+                return;
+            }
+            
+            const data = {
+                heart_rate: parseInt(document.getElementById('heartRate').value),
+                blood_pressure_systolic: parseInt(document.getElementById('bpSystolic').value),
+                blood_pressure_diastolic: parseInt(document.getElementById('bpDiastolic').value),
+                temperature: parseFloat(document.getElementById('temperature').value),
+                oxygen_saturation: parseInt(document.getElementById('oxygenSaturation').value),
+                weight: parseFloat(document.getElementById('weight').value),
+                height: parseFloat(document.getElementById('height').value),
+                steps: parseInt(document.getElementById('steps').value),
+                calories_burned: parseInt(document.getElementById('caloriesBurned').value),
+                active_minutes: parseInt(document.getElementById('activeMinutes').value),
+                sleep_hours: parseFloat(document.getElementById('sleepHours').value),
+                sleep_quality: parseInt(document.getElementById('sleepQuality').value),
+                mood: document.getElementById('mood').value,
+                energy_level: parseInt(document.getElementById('energyLevel').value),
+                stress_level: parseInt(document.getElementById('stressLevel').value),
+                water_intake: parseInt(document.getElementById('waterIntake').value),
+                symptoms: state.symptoms,
+                medications: state.medications,
+                notes: document.getElementById('notes').value
+            };
+            
+            // Validate at least one metric is entered
+            const hasData = Object.values(data).some(v => v !== undefined && v !== null && v !== '' && v !== 0);
+            if (!hasData) {
+                showNotification('Please enter at least one health metric', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/health_data', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showNotification('Health data logged successfully! 🎉', 'success');
+                    this.reset();
+                    state.symptoms = [];
+                    state.medications = [];
+                    renderSymptoms();
+                    renderMedications();
+                    loadStats();
+                    loadChartData(state.days);
+                    loadRecentEntries();
+                    
+                    // Show BMI if calculated
+                    if (result.bmi) {
+                        showNotification(`BMI: ${result.bmi} (${result.bmi_category})`, 'info');
+                    }
+                } else {
+                    showNotification(result.error || 'Failed to log data', 'error');
+                }
+            } catch (error) {
+                showNotification('Network error. Please try again.', 'error');
+            }
+        });
+
+        // Handle Enter key for symptoms
+        document.getElementById('symptomInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addSymptom();
+            }
+        });
+
+        // Handle Enter key for medications
+        document.getElementById('medicationInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addMedication();
+            }
+        });
+
+        // ============================================
+        // LOAD DATA FUNCTIONS
+        // ============================================
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats?days=30');
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load stats');
+                }
+                
+                if (data.message === 'No data available') {
+                    return;
+                }
+                
+                const stats = data.stats;
+                
+                // Update stats cards
+                elements.avgHeartRate.textContent = stats.heart_rate.average ? Math.round(stats.heart_rate.average) : '--';
+                elements.avgSteps.textContent = stats.steps.average ? Math.round(stats.steps.average).toLocaleString() : '--';
+                elements.avgSleep.textContent = stats.sleep.average ? stats.sleep.average.toFixed(1) : '--';
+                elements.avgWeight.textContent = stats.weight.average ? stats.weight.average.toFixed(1) : '--';
+                elements.avgWater.textContent = stats.water_intake.average ? Math.round(stats.water_intake.average) : '--';
+                elements.totalEntries.textContent = stats.total_entries || '0';
+                
+                // Health score
+                if (stats.health_scores && stats.health_scores.length > 0) {
+                    const lastScore = stats.health_scores[stats.health_scores.length - 1];
+                    elements.healthScore.textContent = lastScore.score;
+                }
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                showNotification('Error loading statistics', 'error');
+            }
+        }
+
+        async function loadChartData(days) {
+            state.days = days;
+            
+            // Update active button
+            document.querySelectorAll('.chart-controls .btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.textContent) === days);
+            });
+            
+            try {
+                const response = await fetch(`/api/trends?metric=${state.currentMetric}&days=${days}`);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load chart data');
+                }
+                
+                updateChart(data);
+                
+            } catch (error) {
+                console.error('Error loading chart data:', error);
+                showNotification('Error loading chart data', 'error');
+            }
+        }
+
+        function updateChart(data) {
+            const ctx = document.getElementById('healthChart').getContext('2d');
+            
+            if (state.chart) {
+                state.chart.destroy();
+            }
+            
+            const labels = data.data.map(d => {
+                const date = new Date(d.date);
+                return date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+            });
+            
+            const values = data.data.map(d => d.value);
+            
+            // Get unit labels
+            const units = {
+                heart_rate: 'bpm',
+                weight: 'kg',
+                steps: 'steps',
+                sleep_hours: 'hours',
+                calories_burned: 'calories'
+            };
+            
+            const unit = units[data.metric] || '';
+            
+            state.chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: data.metric.replace('_', ' ').toUpperCase(),
+                        data: values,
+                        borderColor: '#4A90D9',
+                        backgroundColor: 'rgba(74, 144, 217, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#4A90D9',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y} ${unit}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: unit,
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        function changeMetric(metric) {
+            state.currentMetric = metric;
+            
+            // Update active button
+            document.querySelectorAll('.metric-buttons .btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.metric === metric);
+            });
+            
+            loadChartData(state.days);
+        }
+
+        async function loadRecentEntries() {
+            try {
+                const response = await fetch('/api/health_data?limit=10');
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load entries');
+                }
+                
+                const entries = data.entries;
+                const container = elements.entriesList;
+                
+                if (entries.length === 0) {
+                    container.innerHTML = '<p class="empty-state">No entries yet. Start logging your health data!</p>';
+                    return;
+                }
+                
+                container.innerHTML = entries.map(entry => {
+                    const date = new Date(entry.date);
+                    const dateStr = date.toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+                    
+                    const metrics = [];
+                    if (entry.heart_rate) metrics.push(`❤️ ${entry.heart_rate} bpm`);
+                    if (entry.steps) metrics.push(`👣 ${entry.steps.toLocaleString()}`);
+                    if (entry.weight) metrics.push(`⚖️ ${entry.weight} kg`);
+                    if (entry.sleep_hours) metrics.push(`😴 ${entry.sleep_hours}h`);
+                    if (entry.mood) metrics.push(`😊 ${entry.mood}`);
+                    
+                    return `
+                        <div class="entry-item">
+                            <div class="entry-date">${dateStr}</div>
+                            <div class="entry-metrics">${metrics.join(' • ')}</div>
+                            ${entry.notes ? `<div class="entry-notes">📝 ${entry.notes}</div>` : ''}
+                            <button onclick="deleteEntry(${entry.id})" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Error loading entries:', error);
+                showNotification('Error loading recent entries', 'error');
+            }
+        }
+
+        async function deleteEntry(entryId) {
+            if (!confirm('Delete this entry?')) return;
+            
+            try {
+                const response = await fetch(`/api/health_data/${entryId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showNotification('Entry deleted', 'success');
+                    loadRecentEntries();
+                    loadStats();
+                    loadChartData(state.days);
+                } else {
+                    const result = await response.json();
+                    showNotification(result.error || 'Failed to delete entry', 'error');
+                }
+            } catch (error) {
+                showNotification('Error deleting entry', 'error');
+            }
+        }
+
+        // ============================================
+        // NOTIFICATION SYSTEM
+        // ============================================
+
+        function showNotification(message, type = 'info') {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-times-circle',
+                warning: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+            
+            notification.innerHTML = `
+                <i class="fas ${icons[type] || icons.info}"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        // Check if user is already logged in
+        async function checkSession() {
+            try {
+                const response = await fetch('/api/current_user');
+                const data = await response.json();
+                
+                if (response.ok && data.user) {
+                    state.currentUser = data.user;
+                    updateUIForLoggedIn();
+                }
+            } catch (error) {
+                console.error('Session check failed:', error);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+            renderSymptoms();
+            renderMedications();
+            
+            // Enter key support for login
+            document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    login();
+                }
+            });
+            
+            document.getElementById('loginUsername').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('loginPassword').focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
